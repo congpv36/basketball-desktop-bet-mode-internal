@@ -9,19 +9,13 @@ export function calculateProfit(odd1: number, odd2: number) {
 
   if ((odd1 > 0 && odd2 < 0) || (odd1 < 0 && odd2 > 0)) {
     profit = Math.round((odd1 + odd2) * 1000) / 1000
-  }
-
-  if (odd1 > 0 && odd2 > 0) {
+  } else if (odd1 > 0 && odd2 > 0) {
     profit = Math.round((odd1 + odd2 - 2) * 1000) / 1000
-  }
-
-  if (odd1 < 0 && odd2 < 0) {
+  } else {
     profit = Math.round((odd1 + odd2 + 2) * 1000) / 1000
   }
 
-  if (profit == 0) {
-    return { status: 'Fail', profit }
-  }
+  if (profit == 0) return { status: 'Fail', profit }
 
   const minProfit = parseFloat(settingInfo[0].profitMin)
   const maxProfit = parseFloat(settingInfo[0].profitMax)

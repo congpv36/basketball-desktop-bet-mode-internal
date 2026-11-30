@@ -3,7 +3,7 @@ import { SettingSchemaType } from '@db/schema/setting'
 
 import { isTooHighToBet, isTooLowToBet } from '@/worker/lib/isInAbsoluteRange'
 
-export function checkOddsSetting(odd1: number, odd2: number, profit: number) {
+export function checkOddsSetting(odd1: number, odd2: number) {
   const [setting] = Setting.findAll() as SettingSchemaType[]
 
   const defaultResponse = {
@@ -58,38 +58,6 @@ export function checkOddsSetting(odd1: number, odd2: number, profit: number) {
           infoOdd2: checkOdd2
             ? `Ticket Failed: Odds [${odd2}] > Limit Setting General [${oddsMoreThanValue}]`
             : 'Ticket Failed: Stop Ticketing'
-        }
-      }
-    }
-  }
-
-  //3.Check Don't Bet when Game Commission >
-  if (setting?.gameCommissionMoreThan) {
-    const { gameCommissionMoreThanValue } = setting
-    const checkGameCommission = isTooHighToBet(gameCommissionMoreThanValue, profit)
-
-    if (checkGameCommission) {
-      return {
-        ErrorCode: 1,
-        Data: {
-          infoOdd1: `Ticket Failed: Commission [${profit}] > Limit [${gameCommissionMoreThanValue}]`,
-          infoOdd2: `Ticket Failed: Commission [${profit}] > Limit [${gameCommissionMoreThanValue}]`
-        }
-      }
-    }
-  }
-
-  //4.Check Don't Bet when Game Commission <
-  if (setting?.gameCommissionLessThan) {
-    const { gameCommissionLessThanValue } = setting
-    const checkGameCommission = isTooLowToBet(gameCommissionLessThanValue, profit)
-
-    if (checkGameCommission) {
-      return {
-        ErrorCode: 1,
-        Data: {
-          infoOdd1: `Ticket Failed: Commission [${profit}] < Limit [${gameCommissionLessThanValue}]`,
-          infoOdd2: `Ticket Failed: Commission [${profit}] < Limit [${gameCommissionLessThanValue}]`
         }
       }
     }

@@ -119,8 +119,8 @@ async function handleData(port: MessagePort) {
 
       const odd1 = ticketI.odd
       const odd2 = ticketII.odd
-      const profit = ticketI.profit
-      const checkOdds = checkOddsSetting(odd1, odd2, profit)
+
+      const checkOdds = checkOddsSetting(odd1, odd2)
 
       const dataTicketPair = [
         {
