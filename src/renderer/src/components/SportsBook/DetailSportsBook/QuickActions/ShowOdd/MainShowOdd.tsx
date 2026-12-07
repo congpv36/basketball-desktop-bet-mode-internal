@@ -51,8 +51,18 @@ export default function MainShowOdd({ sportsBook: _sportsBook }: { sportsBook: S
       const row = flatRows[i]
       return row.type === 'league' ? LEAGUE_ROW_HEIGHT : MATCH_ROW_HEIGHT * row.markets.length
     },
+    getItemKey: (i) => {
+      const row = flatRows[i]
+      return row.type === 'league'
+        ? `l|${i}|${row.league}`
+        : `m|${i}|${row.league}|${row.home}|${row.away}|${row.markets.length}`
+    },
     overscan: 8
   })
+
+  useEffect(() => {
+    virtualizer.measure()
+  }, [flatRows, virtualizer])
 
   useEffect(() => {
     let cancelled = false

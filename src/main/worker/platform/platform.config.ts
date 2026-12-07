@@ -12,6 +12,9 @@ import createWorkerLoginDafaBet from './DafaBet/workerLogin?nodeWorker'
 import createWorkerCrawlFishBet88 from './FishBet88/workerCrawl?nodeWorker'
 import createWorkerCrawlFishBet88_AccountOrder2 from './FishBet88/workerCrawl_AccountOrder2?nodeWorker'
 import createWorkerLoginFishBet88 from './FishBet88/workerLogin?nodeWorker'
+import createWorkerCrawlPinnacle from './Pinnacle/workerCrawl?nodeWorker'
+import createWorkerCrawlPinnacle_AccountOrder2 from './Pinnacle/workerCrawl_AccountOrder2?nodeWorker'
+import createWorkerLoginPinnacle from './Pinnacle/workerLogin?nodeWorker'
 import createWorkerCrawlPs3838 from './Ps3838/workerCrawl?nodeWorker'
 import createWorkerCrawlPs3838_AccountOrder2 from './Ps3838/workerCrawl_AccountOrder2?nodeWorker'
 import createWorkerLoginPs3838 from './Ps3838/workerLogin?nodeWorker'
@@ -34,6 +37,8 @@ import { getTicket_DafaBet } from '@/worker/platform/DafaBet/actions/getTicket'
 import { placeBet_DafaBet } from '@/worker/platform/DafaBet/actions/placeBet'
 import { getTicket_FishBet88 } from '@/worker/platform/FishBet88/actions/getTicket'
 import { placeBet_FishBet88 } from '@/worker/platform/FishBet88/actions/placeBet'
+import { getTicket_Pinnacle } from '@/worker/platform/Pinnacle/actions/getTicket'
+import { placeBet_Pinnacle } from '@/worker/platform/Pinnacle/actions/placeBet'
 import { getTicket_Ps3838 } from '@/worker/platform/Ps3838/actions/getTicket'
 import { placeBet_Ps3838 } from '@/worker/platform/Ps3838/actions/placeBet'
 import { getTicket_Sbobet } from '@/worker/platform/Sbobet/actions/getTicket'
@@ -54,7 +59,8 @@ export const PLATFORM = {
   '1XBET': '1XBet',
   SINGBET: 'SingBet',
   DAFABET: 'DafaBet',
-  FISHBET88: 'FishBet88'
+  FISHBET88: 'FishBet88',
+  PINNACLE: 'Pinnacle'
 }
 
 const PLATFORM_DEFINITIONS: Record<
@@ -132,6 +138,13 @@ const PLATFORM_DEFINITIONS: Record<
     crawl_AccountOrder2: createWorkerCrawlFishBet88_AccountOrder2,
     getTicket: getTicket_FishBet88,
     placeBet: placeBet_FishBet88
+  },
+  [PLATFORM.PINNACLE]: {
+    login: createWorkerLoginPinnacle,
+    crawl: createWorkerCrawlPinnacle,
+    crawl_AccountOrder2: createWorkerCrawlPinnacle_AccountOrder2,
+    getTicket: getTicket_Pinnacle,
+    placeBet: placeBet_Pinnacle
   }
 }
 

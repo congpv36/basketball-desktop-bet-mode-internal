@@ -9,7 +9,8 @@ export const ALLOWED_PLATFORM_NAMES = [
   'SingBet',
   '1XBet',
   'DafaBet',
-  'FishBet88'
+  'FishBet88',
+  'Pinnacle'
 ] as const
 
 export type AllowedPlatformName = (typeof ALLOWED_PLATFORM_NAMES)[number]
