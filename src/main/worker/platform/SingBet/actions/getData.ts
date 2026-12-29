@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import fetch from 'node-fetch'
 
 import { AccountType } from '@shared/common/types'
 
@@ -10,12 +11,15 @@ import {
 } from '@/worker/platform/SingBet/common/constants'
 import {
   buildPlatformUrl_SingBet,
+  getBaseUrl_SingBet,
   getProxyAgent_SingBet,
   getSslErrorMessage_SingBet
 } from '@/worker/platform/SingBet/helper'
 
 export const getDataSingBet = async (account: AccountType, gameType: string) => {
   try {
+    if (!account.ltype) throw new Error('Missing ltype, please login again')
+
     const proxyAgent = getProxyAgent_SingBet(account)
 
     const body = new URLSearchParams({
@@ -29,7 +33,7 @@ export const getDataSingBet = async (account: AccountType, gameType: string) => 
       p3type: '',
       date: 'all',
       gtype: 'bk',
-      ltype: account.ltype || '3',
+      ltype: account.ltype,
       cupFantasy: 'N',
       sorttype: 'L',
       specialClick: '',
@@ -51,7 +55,7 @@ export const getDataSingBet = async (account: AccountType, gameType: string) => 
         Accept: '*/*',
         'Accept-Language': 'en-US,en;q=0.9',
         'Content-Type': 'application/x-www-form-urlencoded',
-        Origin: account.loginURL,
+        Origin: getBaseUrl_SingBet(account),
         'User-Agent':
           'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36',
         'sec-ch-ua': '"Google Chrome";v="143", "Chromium";v="143", "Not A(Brand";v="24"',

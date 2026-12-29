@@ -13,6 +13,10 @@ import { logTime } from '@/worker/lib/logTime'
 import { systemLogToFile } from '@/worker/lib/systemLogToFile'
 import { PLATFORM } from '@/worker/platform/platform.config'
 import { getBalanceSingBet } from '@/worker/platform/SingBet/actions/getBalance'
+import {
+  getViewOnlyFields_SingBet,
+  VIEW_ONLY_MESSAGE_SINGBET
+} from '@/worker/platform/SingBet/helper'
 
 const port = parentPort
 if (!port) throw new Error('IllegalState')
@@ -53,7 +57,7 @@ const handleCrawlData = async () => {
   }
 }
 const fnCrawlData = async (account: AccountType) => {
-  const { ErrorCode, Message, credit, cashBalance, outstanding, givenCredit, currency } =
+  const { ErrorCode, Message, credit, cashBalance, outstanding, givenCredit, currency, viewOnly } =
     await getBalanceSingBet(account)
 
   if (ErrorCode == 0) {
@@ -66,7 +70,8 @@ const fnCrawlData = async (account: AccountType) => {
           outstanding,
           givenCredit,
           currency,
-          textLog: `${logTime()} Ready to bet`
+          ...getViewOnlyFields_SingBet(viewOnly),
+          textLog: `${logTime()} ${viewOnly ? VIEW_ONLY_MESSAGE_SINGBET : 'Ready to bet'}`
         }
       ) &&
       port.postMessage({

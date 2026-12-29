@@ -9,14 +9,37 @@ import {
   buildPlatformUrl_SingBet,
   convertOdd,
   convertXmlStringToJson,
+  getBaseUrl_SingBet,
   getProxyAgent_SingBet,
-  getSslErrorMessage_SingBet
+  getSslErrorMessage_SingBet,
+  isViewOnly_SingBet,
+  VIEW_ONLY_MESSAGE_SINGBET
 } from '@/worker/platform/SingBet/helper'
 
 export const getTicket_SingBet = async (
   accountInfo: AccountType,
   ticket: TicketInfoDataBetType
 ) => {
+  if (isViewOnly_SingBet(accountInfo)) {
+    await accountLogToFile(
+      accountInfo.platformName,
+      accountInfo.loginID,
+      `Bet blocked: ${VIEW_ONLY_MESSAGE_SINGBET}`,
+      'BetList'
+    )
+    return {
+      ErrorCode: 1,
+      Message: VIEW_ONLY_MESSAGE_SINGBET,
+      Hdp_point: ticket.hdp_point,
+      HDP: ticket.HDP,
+      Odds: ticket.odd || 0,
+      Data: null,
+      OldsOdd: ticket.odd,
+      Min: 0,
+      Max: 0
+    }
+  }
+
   if (!ticket.isBetAllowed) {
     await accountLogToFile(
       accountInfo.platformName,
@@ -104,7 +127,7 @@ export const getTicket_SingBet = async (
         'Cache-Control': 'no-cache',
         Connection: 'keep-alive',
         'Content-Type': 'application/x-www-form-urlencoded',
-        Origin: accountInfo.loginURL,
+        Origin: getBaseUrl_SingBet(accountInfo),
         Pragma: 'no-cache',
         'User-Agent':
           'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36',

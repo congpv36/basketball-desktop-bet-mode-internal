@@ -1,6 +1,4 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import fetch from 'node-fetch'
-
 import { AccountType } from '@shared/common/types'
 
 import { accountLogToFile } from '@/worker/lib/accountLogToFile'
@@ -8,6 +6,7 @@ import {
   buildPlatformUrl_SingBet,
   convertXmlStringToJson,
   fetchOptions,
+  fetchWithRetry_SingBet,
   getProxyAgent_SingBet,
   getSslErrorMessage_SingBet,
   SINGBET_BASE_COOKIE,
@@ -45,8 +44,14 @@ export const getBalanceSingBet = async (account: AccountType) => {
     }
 
     const [balanceRes, wagerRes] = await Promise.all([
-      fetch(buildPlatformUrl_SingBet(account, 'BASE'), { ...requestOptions, body: bodyBalance }),
-      fetch(buildPlatformUrl_SingBet(account, 'BASE'), { ...requestOptions, body: bodyWager })
+      fetchWithRetry_SingBet(buildPlatformUrl_SingBet(account, 'BASE'), {
+        ...requestOptions,
+        body: bodyBalance
+      }),
+      fetchWithRetry_SingBet(buildPlatformUrl_SingBet(account, 'BASE'), {
+        ...requestOptions,
+        body: bodyWager
+      })
     ])
 
     const xmlText = await balanceRes.text()
@@ -81,6 +86,7 @@ export const getBalanceSingBet = async (account: AccountType) => {
       return {
         ErrorCode: 0,
         Message: 'OK',
+        viewOnly: balance.enable === 'S',
         credit: String(balance.maxcredit).trim(),
         cashBalance: String(balance.cash ?? '').trim(),
         outstanding: String(wager?.amout_gold ?? '0').trim(),

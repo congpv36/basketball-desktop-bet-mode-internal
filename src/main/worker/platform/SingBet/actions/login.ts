@@ -1,6 +1,4 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import fetch from 'node-fetch'
-
 import { AccountType } from '@shared/common/types'
 
 import { accountLogToFile } from '@/worker/lib/accountLogToFile'
@@ -8,8 +6,10 @@ import { mergeCookies } from '@/worker/lib/mergeCookies'
 import {
   buildPlatformUrl_SingBet,
   convertXmlStringToJson,
+  fetchWithRetry_SingBet,
   getProxyAgent_SingBet,
   getSslErrorMessage_SingBet,
+  resolveHost_SingBet,
   SINGBET_BASE_COOKIE,
   SINGBET_USER_AGENT,
   SINGBET_VER
@@ -17,7 +17,15 @@ import {
 
 export const loginSingBet = async (account: AccountType) => {
   try {
+    const host = await resolveHost_SingBet(account)
     const proxyAgent = getProxyAgent_SingBet(account)
+
+    await accountLogToFile(
+      account.platformName,
+      account.loginID,
+      `Login Host: ${account.loginURL} -> ${host}`,
+      'Program'
+    )
 
     const body = new URLSearchParams({
       p: 'chk_login',
@@ -30,20 +38,23 @@ export const loginSingBet = async (account: AccountType) => {
       userAgent: Buffer.from(SINGBET_USER_AGENT, 'utf8').toString('base64')
     })
 
-    const res = await fetch(buildPlatformUrl_SingBet(account, 'LOGIN'), {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        Accept: '*/*',
-        Origin: account.loginURL.replace(/\/$/, ''),
-        'Accept-Language': 'en-US,en;q=0.9',
-        'User-Agent': SINGBET_USER_AGENT,
-        Cookie: SINGBET_BASE_COOKIE,
-        ...(account.customIP ? { 'X-Forwarded-For': account.customIP } : {})
-      },
-      ...(proxyAgent && { agent: proxyAgent }),
-      body
-    })
+    const res = await fetchWithRetry_SingBet(
+      buildPlatformUrl_SingBet({ ...account, host }, 'LOGIN'),
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          Accept: '*/*',
+          Origin: host.replace(/\/$/, ''),
+          'Accept-Language': 'en-US,en;q=0.9',
+          'User-Agent': SINGBET_USER_AGENT,
+          Cookie: SINGBET_BASE_COOKIE,
+          ...(account.customIP ? { 'X-Forwarded-For': account.customIP } : {})
+        },
+        ...(proxyAgent && { agent: proxyAgent }),
+        body
+      }
+    )
 
     const cookie = mergeCookies(SINGBET_BASE_COOKIE, res.headers.get('set-cookie'))
     const xmlText = await res.text()
@@ -58,7 +69,7 @@ export const loginSingBet = async (account: AccountType) => {
     )
 
     if (dataJson?.status == 200 && dataJson?.msg == 100 && dataJson?.uid) {
-      return { code: 0, message: 'Login success', dataJson, cookie }
+      return { code: 0, message: 'Login success', dataJson, cookie, host }
     }
 
     if (dataJson?.code == 'error' && dataJson.msg == 'goHome') {
@@ -115,10 +126,22 @@ export const loginSingBet = async (account: AccountType) => {
       return { code: -3, message: sslErrorMessage, dataJson: {}, cookie: '' }
     }
 
-    if (['UND_ERR_CONNECT_TIMEOUT', 'ETIMEDOUT'].includes(errorCode)) {
+    if (
+      ['UND_ERR_CONNECT_TIMEOUT', 'ETIMEDOUT'].includes(errorCode) ||
+      error?.type === 'request-timeout'
+    ) {
       return {
         code: -2,
         message: 'SingBet server timeout / Proxy connection timeout',
+        dataJson: {},
+        cookie: ''
+      }
+    }
+
+    if (['ECONNRESET', 'ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN'].includes(errorCode)) {
+      return {
+        code: -4,
+        message: `Cannot connect to SingBet server (${errorCode}). Please try again or change Login URL / proxy.`,
         dataJson: {},
         cookie: ''
       }

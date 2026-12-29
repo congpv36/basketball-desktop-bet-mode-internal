@@ -8,8 +8,11 @@ import { FtBetResponse, TypeGetTickets_SingBet } from '@/worker/platform/SingBet
 import {
   buildPlatformUrl_SingBet,
   convertXmlStringToJson,
+  getBaseUrl_SingBet,
   getProxyAgent_SingBet,
-  getSslErrorMessage_SingBet
+  getSslErrorMessage_SingBet,
+  isViewOnly_SingBet,
+  VIEW_ONLY_MESSAGE_SINGBET
 } from '@/worker/platform/SingBet/helper'
 
 export const placeBet_SingBet = async (
@@ -17,6 +20,23 @@ export const placeBet_SingBet = async (
   accountInfo: AccountType,
   dataGetTicketInfo: TypeGetTickets_SingBet
 ) => {
+  if (isViewOnly_SingBet(accountInfo)) {
+    await accountLogToFile(
+      accountInfo.platformName,
+      accountInfo.loginID,
+      `Bet blocked: ${VIEW_ONLY_MESSAGE_SINGBET}`,
+      'BetList'
+    )
+    return {
+      ErrorCode: 1,
+      Data: {
+        info: VIEW_ONLY_MESSAGE_SINGBET,
+        receiptID: '',
+        receiptStatus: 'Fail'
+      }
+    }
+  }
+
   if (!ticket.isBetAllowed) {
     await accountLogToFile(
       accountInfo.platformName,
@@ -98,7 +118,7 @@ async function bettingProcessBet__SingBet(
         'Cache-Control': 'no-cache',
         Connection: 'keep-alive',
         'Content-Type': 'application/x-www-form-urlencoded',
-        Origin: accountInfo.loginURL,
+        Origin: getBaseUrl_SingBet(accountInfo),
         Pragma: 'no-cache',
         'User-Agent':
           'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36',
